@@ -7,7 +7,10 @@ abstract final class Motion {
   static const enter = Duration(milliseconds: 260);
   static const ease = Cubic(0.2, 0, 0, 1);
 
-  /// Хөдөлгөөн багасгах тохиргоотой үед 0.
+  /// Хөдөлгөөн багасгах тохиргоотой үед 0 (iOS-ынх disableAnimations-д ордоггүй).
   static Duration of(BuildContext context, Duration d) =>
-      (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ? Duration.zero : d;
+      (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+              WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.reduceMotion
+          ? Duration.zero
+          : d;
 }

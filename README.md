@@ -19,7 +19,7 @@
 Үргэлж тодорхой tag-аар. `main`-аас шууд татахгүй.
 
 ```json
-"@mrbuus/animation": "github:mrbuus/animation#v0.1.0"
+"@mrbuus/animation": "github:mrbuus/animation#v0.2.0"
 ```
 
 ```css
@@ -28,7 +28,7 @@
 
 ```yaml
 mrbuus_animation:
-  git: { url: https://github.com/mrbuus/animation, ref: v0.1.0, path: flutter }
+  git: { url: https://github.com/mrbuus/animation, ref: v0.2.0, path: flutter }
 ```
 
 Төсөл `--dur-micro`, `--dur-base`, `--dur-enter`, `--ease-out` хувьсагчтай бол сан түүнийг нь дагана.

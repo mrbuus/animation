@@ -24,9 +24,12 @@ abstract final class Motion {
 ${names.map(([k, v]) => `  static const ${k} = Duration(milliseconds: ${v});`).join("\n")}
   static const ease = Cubic(${ease.join(", ")});
 
-  /// Хөдөлгөөн багасгах тохиргоотой үед 0.
+  /// Хөдөлгөөн багасгах тохиргоотой үед 0 (iOS-ынх disableAnimations-д ордоггүй).
   static Duration of(BuildContext context, Duration d) =>
-      (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ? Duration.zero : d;
+      (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+              WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.reduceMotion
+          ? Duration.zero
+          : d;
 }
 `,
 };

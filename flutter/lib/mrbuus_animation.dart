@@ -1,10 +1,11 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'tokens.dart';
 
 export 'tokens.dart';
 
-/// Дэлгэгдэх: нээгдэх 260, хаагдах 180. Хаалттай агуулга дэлгэц уншигч, фокуст орохгүй.
+/// Дэлгэгдэх: нээгдэх 260, хаагдах 180. Хаалттай үед [child] огт үүсэхгүй (`if (open) child`-тай адил).
 class MotionExpand extends StatefulWidget {
   const MotionExpand({super.key, required this.open, required this.child});
 
@@ -36,17 +37,79 @@ class _MotionExpandState extends State<MotionExpand> with SingleTickerProviderSt
   }
 
   @override
-  Widget build(BuildContext context) => ExcludeFocus(
-    excluding: !widget.open,
-    child: ExcludeSemantics(
-      excluding: !widget.open,
-      child: SizeTransition(
-        sizeFactor: _size,
-        alignment: Alignment.topCenter,
-        child: FadeTransition(opacity: _c, child: widget.child),
-      ),
-    ),
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    child: widget.child,
+    builder: (context, child) => _c.isDismissed
+        ? const SizedBox.shrink()
+        : IgnorePointer(
+            ignoring: !widget.open,
+            child: ExcludeFocus(
+              excluding: !widget.open,
+              child: ExcludeSemantics(
+                excluding: !widget.open,
+                child: _Reveal(
+                  factor: _size.value,
+                  child: FadeTransition(opacity: _c, child: child),
+                ),
+              ),
+            ),
+          ),
   );
+}
+
+/// Хүүхдийн өндрийн [factor] хэсгийг эзэлнэ. `Align`, `SizeTransition`-оос ялгаа: эцгийн өгсөн өргөнийг
+/// сулруулахгүй, бүрэн нээлттэй үед таслахгүй (сүүдэр, фокусын хүрээ хэвээр).
+class _Reveal extends SingleChildRenderObjectWidget {
+  const _Reveal({required this.factor, super.child});
+
+  final double factor;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderReveal(factor);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderReveal renderObject) => renderObject.factor = factor;
+}
+
+class _RenderReveal extends RenderProxyBox {
+  _RenderReveal(this._factor);
+
+  double _factor;
+  set factor(double value) {
+    if (value == _factor) return;
+    _factor = value;
+    markNeedsLayout();
+  }
+
+  Size _sized(BoxConstraints constraints, Size child) =>
+      constraints.constrain(Size(child.width, child.height * _factor));
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _sized(constraints, child!.getDryLayout(constraints.copyWith(minHeight: 0)));
+
+  @override
+  void performLayout() {
+    child!.layout(constraints.copyWith(minHeight: 0), parentUsesSize: true);
+    size = _sized(constraints, child!.size);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (_factor >= 1) {
+      layer = null;
+      super.paint(context, offset);
+    } else {
+      layer = context.pushClipRect(
+        needsCompositing,
+        offset,
+        Offset.zero & size,
+        super.paint,
+        oldLayer: layer as ClipRectLayer?,
+      );
+    }
+  }
 }
 
 /// `AnimatedList`-ийн мөр нэмэгдэх, хасагдах. Хугацааг `insertItem`, `removeItem`-д `Motion.of`-оор өгнө.
