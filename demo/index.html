@@ -24,6 +24,8 @@ button { min-height: 44px; padding: 0 16px; border: 1px solid #DCDFE4; border-ra
 <body>
 <h1>Хөдөлгөөний сан</h1>
 <button id="slow" aria-pressed="false">Удаашруулах</button>
+<h2>Safari-д дэлгэгдэх</h2>
+<details class="expand" id="det"><summary>Нээх, хаах</summary><div style="height:120px">Агуулга</div></details>
 <h2>Дарах, дэлгэгдэх</h2>
 <button class="motion-press" id="fold" aria-expanded="false">Нээх, хаах</button>
 <div class="card"><div class="motion-expand"><div><p>Нэгдүгээр мөр</p><p>Хоёрдугаар мөр</p></div></div><p>Доорх мөр</p></div>
@@ -43,7 +45,7 @@ button { min-height: 44px; padding: 0 16px; border: 1px solid #DCDFE4; border-ra
 <button id="load">Дахин ачаалах</button>
 <div class="card stack" id="box"><p>Ирсэн агуулга</p></div>
 <script type="module">
-import { flip, leave, settled } from "../index.js";
+import { expandDetails, flip, leave, settled } from "../index.js";
 const $ = (id) => document.getElementById(id), root = document.documentElement;
 $("slow").onclick = (e) => {
   const on = e.target.getAttribute("aria-pressed") != "true";
@@ -73,6 +75,7 @@ $("load").onclick = () => {
   const old = $("box").firstChild;
   setTimeout(() => { old.classList.add("motion-out"); $("box").insertAdjacentHTML("beforeend", `<p class="motion-in">Ирсэн агуулга</p>`); settled(old).then(() => old.remove()); }, 900);
 };
+expandDetails();
 </script>
 </body>
 </html>

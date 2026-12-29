@@ -6,6 +6,7 @@
 | Хөдөлгөөн | Нээх / хаах, ms | Вэб | Flutter | Хэзээ | Хэзээ биш |
 |---|---|---|---|---|---|
 | Дэлгэгдэх | 260 / 180 | `.motion-expand` | `MotionExpand` | Нэмэлт мэдээлэл нээх | Нэг дор олон арван мөр |
+| `<details>` | 260 / 180 | `expandDetails()`, `class="expand"` | - | Safari-д; Chrome-д `interpolate-size` CSS | Унждаг цэс |
 | Цонх | 260 / 180 | `.motion-dialog` | Flutter-ийн өөрийнх | Асуух, баталгаажуулах | Энгийн мэдэгдэл |
 | Доороос гарах | 260 / 180 | `.motion-sheet` | Flutter-ийн өөрийнх | Утсан дээрх сонголт | Том дэлгэц |
 | Таб солих | 180 | `.motion-shift` | Flutter-ийн өөрийнх | Хөрш хэсэг рүү | Шалгалтын бодлого солих |
@@ -16,10 +17,10 @@
 
 ## Дуудах
 
-Үргэлж тодорхой tag-аар. `main`-аас шууд татахгүй.
+Үргэлж тодорхой tag-аар. npm-д tar.gz холбоос: `github:` хэлбэр нь build хийх машинд git, ssh шаарддаг. `main`-аас шууд татахгүй.
 
 ```json
-"@mrbuus/animation": "github:mrbuus/animation#v0.2.0"
+"@mrbuus/animation": "https://github.com/mrbuus/animation/archive/refs/tags/v0.3.0.tar.gz"
 ```
 
 ```css
@@ -28,7 +29,7 @@
 
 ```yaml
 mrbuus_animation:
-  git: { url: https://github.com/mrbuus/animation, ref: v0.2.0, path: flutter }
+  git: { url: https://github.com/mrbuus/animation, ref: v0.3.0, path: flutter }
 ```
 
 Төсөл `--dur-micro`, `--dur-base`, `--dur-enter`, `--ease-out` хувьсагчтай бол сан түүнийг нь дагана.

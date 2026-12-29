@@ -23,6 +23,7 @@
 | 2026-12-29 | Flutter товчны мөр том үсэгтэй үед багтаагүй | `Row` биш `Wrap` |
 | 2026-12-29 | `SizeTransition`, `Align` дотор мөрийн өргөн суларч, агуулга нарийсдаг | Өндрийг өөрийн render object-оор: өргөн хэвээр, бүрэн нээлттэй үед таслахгүй |
 | 2026-12-29 | Flutter-ийн `disableAnimations` iOS-ын «Reduce Motion»-ыг агуулдаггүй | `accessibilityFeatures.reduceMotion`-ыг хамт шалгана |
+| 2026-12-29 | `<details>` Safari-д шууд үсэрч нээгддэг | `expandDetails()`: WebKit-д 24, 82, 144 px завсрын өндөртэй, буцааж дарахад ч зөв |
 
 ## Шалгаагүй
 - Жинхэнэ iPhone, хямд Android.

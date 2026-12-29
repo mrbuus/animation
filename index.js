@@ -38,3 +38,42 @@ export async function leave(row) {
   await row.animate({ opacity: [1, 0] }, { ...options(row, "--motion-micro"), fill: "forwards" }).finished;
   if (row.parentElement) flip(row.parentElement, () => row.remove());
 }
+
+const interactive = "a, button, input, select, textarea, label";
+/** Нээлттэй <details>-ийн хаалттай үеийн өндөр */
+function closedHeight(details, summary) {
+  const d = getComputedStyle(details), s = getComputedStyle(summary);
+  return summary.offsetHeight + ["paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"].reduce((n, k) => n + parseFloat(d[k]), 0)
+    + parseFloat(s.marginTop) + parseFloat(s.marginBottom);
+}
+
+/** interpolate-size-гүй хөтчид (Safari) <details class="expand">-ийг зөөлөн нээж, хаана. Нэг удаа дуудна; цэвэрлэх функц буцаана */
+export function expandDetails(root = document) {
+  if (CSS.supports("interpolate-size", "allow-keywords")) return () => {};
+  const closing = new WeakMap();
+  const run = (el, from, to, ms) =>
+    el.animate({ height: [`${from}px`, `${to}px`], overflow: ["clip", "clip"] }, { duration: ms, easing: options(el, "--motion-base").easing });
+  const onClick = (e) => {
+    const summary = e.target.closest?.("summary"), details = summary?.parentElement;
+    if (e.defaultPrevented || !details?.matches("details.expand") || e.target.closest(interactive)) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const from = details.offsetHeight;
+    const busy = closing.get(details);
+    if (busy) {
+      // Хаагдаж байхад дахин дарвал буцаж нээгдэнэ
+      e.preventDefault();
+      closing.delete(details);
+      busy.cancel();
+      run(details, from, details.offsetHeight, toMs(read(details, "--motion-enter")));
+    } else if (details.open) {
+      e.preventDefault();
+      const a = run(details, from, closedHeight(details, summary), toMs(read(details, "--motion-base")));
+      closing.set(details, a);
+      a.finished.then(() => { closing.delete(details); details.open = false; }, () => {});
+    } else {
+      requestAnimationFrame(() => details.open && run(details, from, details.offsetHeight, toMs(read(details, "--motion-enter"))));
+    }
+  };
+  root.addEventListener("click", onClick);
+  return () => root.removeEventListener("click", onClick);
+}
