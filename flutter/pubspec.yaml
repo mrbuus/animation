@@ -1,6 +1,6 @@
 name: mrbuus_animation
 description: Вэбтэй ижил тоотой, жижиг хөдөлгөөний сан.
-version: 0.4.1
+version: 0.5.0
 publish_to: none
 environment:
   sdk: ^3.13.7

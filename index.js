@@ -79,7 +79,7 @@ export function expandDetails(root = document) {
 }
 
 /**
- * Эцэг нь шууд устгасан цонхыг хаагдах хөдөлгөөнтэй нь дуусгана: <body>-гийн шууд хүүхэд, `selector`-т таарсан,
+ * Эцэг нь шууд устгасан цонхыг хаагдах хөдөлгөөнтэй нь дуусгана: `selector`-т таарсан,
  * data-state="open" хэвээр устсан элементийг буцааж тавиад "closed" болгож, хөдөлгөөн дуусмагц хасна.
  * Хуулбар нь хүрэлт, фокус, дэлгэц уншигчид үгүй. Нэг удаа дуудна; цэвэрлэх функц буцаана.
  */
@@ -88,6 +88,8 @@ export function leaveRemoved(selector, root = document.body) {
   const observer = new MutationObserver((records) => {
     for (const { removedNodes } of records) for (const el of removedNodes) {
       if (!(el instanceof HTMLElement) || el.isConnected || ours.has(el) || el.dataset.state !== "open" || !el.matches(selector)) continue;
+      // Дэвсгэр дотроо цонхтой бол хоёул хаагдана.
+      for (const x of el.querySelectorAll(selector)) x.dataset.state = "closed";
       ours.add(el);
       el.inert = true;
       el.ariaHidden = "true";
@@ -103,6 +105,25 @@ export function leaveRemoved(selector, root = document.body) {
       settled(el).then(() => el.remove());
     }
   });
-  observer.observe(root, { childList: true });
+  observer.observe(root, { childList: true, subtree: true });
+  return () => observer.disconnect();
+}
+
+/**
+ * Ачаалалтын загвар (`skeleton`) арилмагц түүний оронд орсон агуулгыг бүдгэрүүлж гаргана. Нэг удаа дуудна;
+ * цэвэрлэх функц буцаана. Шинэ агуулга дотор загвар үлдсэн бол хүлээнэ.
+ */
+export function revealLoaded(skeleton, root = document.body) {
+  const has = (el) => el instanceof HTMLElement && (el.matches(skeleton) || el.querySelector(skeleton));
+  const observer = new MutationObserver((records) => {
+    const parents = new Set();
+    for (const r of records) for (const el of r.removedNodes) if (!el.isConnected && has(el)) parents.add(r.target);
+    for (const r of records) if (parents.has(r.target)) for (const el of r.addedNodes) {
+      if (!(el instanceof HTMLElement) || !el.isConnected || has(el) || el.getAnimations().length) continue;
+      const o = options(el, "--motion-base");
+      if (o.duration) el.animate({ opacity: [0, 1] }, o);
+    }
+  });
+  observer.observe(root, { childList: true, subtree: true });
   return () => observer.disconnect();
 }
