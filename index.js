@@ -92,6 +92,11 @@ export function leaveRemoved(selector, root = document.body) {
       el.inert = true;
       el.ariaHidden = "true";
       el.removeAttribute("role");
+      // Дахин нээсэн цонхны талбар, шошготой давхцахгүй.
+      for (const x of el.querySelectorAll("[id], [for]")) {
+        x.removeAttribute("id");
+        x.removeAttribute("for");
+      }
       el.style.pointerEvents = "none";
       el.dataset.state = "closed";
       root.append(el);
