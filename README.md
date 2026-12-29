@@ -20,7 +20,7 @@
 Үргэлж тодорхой tag-аар. npm-д tar.gz холбоос: `github:` хэлбэр нь build хийх машинд git, ssh шаарддаг. `main`-аас шууд татахгүй.
 
 ```json
-"@mrbuus/animation": "https://github.com/mrbuus/animation/archive/refs/tags/v0.3.0.tar.gz"
+"@mrbuus/animation": "https://github.com/mrbuus/animation/archive/refs/tags/v0.4.0.tar.gz"
 ```
 
 ```css
@@ -29,10 +29,12 @@
 
 ```yaml
 mrbuus_animation:
-  git: { url: https://github.com/mrbuus/animation, ref: v0.3.0, path: flutter }
+  git: { url: https://github.com/mrbuus/animation, ref: v0.4.0, path: flutter }
 ```
 
 Төсөл `--dur-micro`, `--dur-base`, `--dur-enter`, `--ease-out` хувьсагчтай бол сан түүнийг нь дагана.
+
+Эцэг нь шууд устгадаг цонхонд: `leaveRemoved(".dialog, .overlay")` хаагдах хөдөлгөөнийг нь дуусгана.
 
 ## Томьёо
 

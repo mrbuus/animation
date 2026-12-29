@@ -77,3 +77,27 @@ export function expandDetails(root = document) {
   root.addEventListener("click", onClick);
   return () => root.removeEventListener("click", onClick);
 }
+
+/**
+ * Эцэг нь шууд устгасан цонхыг хаагдах хөдөлгөөнтэй нь дуусгана: <body>-гийн шууд хүүхэд, `selector`-т таарсан,
+ * data-state="open" хэвээр устсан элементийг буцааж тавиад "closed" болгож, хөдөлгөөн дуусмагц хасна.
+ * Хуулбар нь хүрэлт, фокус, дэлгэц уншигчид үгүй. Нэг удаа дуудна; цэвэрлэх функц буцаана.
+ */
+export function leaveRemoved(selector, root = document.body) {
+  const ours = new WeakSet();
+  const observer = new MutationObserver((records) => {
+    for (const { removedNodes } of records) for (const el of removedNodes) {
+      if (!(el instanceof HTMLElement) || el.isConnected || ours.has(el) || el.dataset.state !== "open" || !el.matches(selector)) continue;
+      ours.add(el);
+      el.inert = true;
+      el.ariaHidden = "true";
+      el.removeAttribute("role");
+      el.style.pointerEvents = "none";
+      el.dataset.state = "closed";
+      root.append(el);
+      settled(el).then(() => el.remove());
+    }
+  });
+  observer.observe(root, { childList: true });
+  return () => observer.disconnect();
+}
