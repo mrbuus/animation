@@ -1,0 +1,14 @@
+/* tokens.json-оос гарсан. Гараар засахгүй: npm run build */
+:root {
+  --motion-micro: var(--dur-micro, 120ms);
+  --motion-base: var(--dur-base, 180ms);
+  --motion-enter: var(--dur-enter, 260ms);
+  --motion-ease: var(--ease-out, cubic-bezier(0.2, 0, 0, 1));
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-micro: 0ms;
+    --motion-base: 0ms;
+    --motion-enter: 0ms;
+  }
+}

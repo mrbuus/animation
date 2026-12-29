@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Хөдөлгөөний сан</title>
+<link rel="stylesheet" href="../motion.css">
+<style>
+* { box-sizing: border-box; }
+body { max-width: 390px; margin: auto; padding: 16px 16px 64px; background: #F5F6F8; color: #1C2024; font: 16px/1.5 system-ui, sans-serif; }
+h1 { font-size: 20px; } h2 { margin: 32px 0 8px; font-size: 16px; } p, ul { margin: 0; padding: 0; list-style: none; }
+button { min-height: 44px; padding: 0 16px; border: 1px solid #DCDFE4; border-radius: 10px; background: #fff; color: inherit; font: inherit; }
+.main { border-color: #2F5BD3; background: #2F5BD3; color: #fff; }
+.card { margin-top: 8px; overflow: hidden; border: 1px solid #DCDFE4; border-radius: 12px; background: #fff; }
+.card > *, .card li { padding: 12px 16px; } .card > .motion-expand, .card > ul { padding: 0; }
+.motion-expand p { padding: 12px 16px; }
+.layer { position: fixed; inset: 0; display: grid; place-items: center; } .layer[hidden] { display: none; }
+.motion-overlay { position: absolute; inset: 0; background: rgb(28 32 36 / .45); }
+.motion-dialog { position: relative; width: min(358px, 100% - 32px); padding: 20px; border-radius: 16px; background: #fff; }
+.motion-sheet { position: absolute; inset: auto 0 0; padding: 20px; border-radius: 20px 20px 0 0; background: #fff; }
+.stack { display: grid; } .stack > * { grid-area: 1 / 1; } .grey { color: transparent; background: #EEEFF0; }
+</style>
+</head>
+<body>
+<h1>Хөдөлгөөний сан</h1>
+<button id="slow" aria-pressed="false">Удаашруулах</button>
+<h2>Дарах, дэлгэгдэх</h2>
+<button class="motion-press" id="fold" aria-expanded="false">Нээх, хаах</button>
+<div class="card"><div class="motion-expand"><div><p>Нэгдүгээр мөр</p><p>Хоёрдугаар мөр</p></div></div><p>Доорх мөр</p></div>
+<h2>Цонх, доороос гарах</h2>
+<button data-show="dialog">Цонх</button> <button data-show="sheet">Доороос</button>
+<div class="layer" id="dialog" hidden><div class="motion-overlay"></div><div class="motion-dialog" role="dialog" aria-label="Жишээ цонх"><p>Жишээ цонх</p><button data-close>Хаах</button></div></div>
+<div class="layer" id="sheet" hidden><div class="motion-overlay"></div><div class="motion-sheet" role="dialog" aria-label="Доороос гарсан цонх"><p>Доороос гарсан цонх</p><button data-close>Хаах</button></div></div>
+<h2>Таб, хуудас</h2>
+<button data-page="0">Нэг</button> <button data-page="1">Хоёр</button>
+<div class="card"><p id="page">Нэгдүгээр хуудас</p></div>
+<h2>Хадгалсны хариу</h2>
+<button class="main motion-swap" id="save"><span data-active>Хадгалах</span><span>Хадгалж байна</span><span>Хадгалсан</span></button>
+<h2>Жагсаалт</h2>
+<button id="add">Нэмэх</button> <button id="remove">Дээд мөрийг хасах</button>
+<div class="card"><ul id="list"><li>Мөр 1</li><li>Мөр 2</li></ul></div>
+<h2>Ачаалалт</h2>
+<button id="load">Дахин ачаалах</button>
+<div class="card stack" id="box"><p>Ирсэн агуулга</p></div>
+<script type="module">
+import { flip, leave, settled } from "../index.js";
+const $ = (id) => document.getElementById(id), root = document.documentElement;
+$("slow").onclick = (e) => {
+  const on = e.target.getAttribute("aria-pressed") != "true";
+  e.target.setAttribute("aria-pressed", on);
+  for (const [k, v] of [["micro", 120], ["base", 180], ["enter", 260]]) on ? root.style.setProperty(`--dur-${k}`, `${v * 6}ms`) : root.style.removeProperty(`--dur-${k}`);
+};
+$("fold").onclick = (e) => e.target.setAttribute("aria-expanded", document.querySelector(".motion-expand").toggleAttribute("data-open"));
+const state = (layer, s) => layer.querySelectorAll("[class^=motion]").forEach((el) => { el.dataset.state = s; });
+document.querySelectorAll("[data-show]").forEach((b) => (b.onclick = () => { const l = $(b.dataset.show); state(l, "open"); l.hidden = false; }));
+document.querySelectorAll("[data-close]").forEach((b) => b.onclick = async () => { const l = b.closest(".layer"); state(l, "closed"); await settled(l); l.hidden = true; });
+let page = 0;
+document.querySelectorAll("[data-page]").forEach((b) => b.onclick = () => {
+  const to = +b.dataset.page; if (to == page) return;
+  const el = $("page").cloneNode(); el.textContent = ["Нэгдүгээр хуудас", "Хоёрдугаар хуудас"][to];
+  el.className = "motion-shift"; el.style.setProperty("--motion-dir", Math.sign(to - page)); $("page").replaceWith(el); page = to;
+});
+$("save").onclick = (e) => {
+  const s = [...e.currentTarget.children], show = (i) => s.forEach((x, n) => x.toggleAttribute("data-active", n == i));
+  if (!s[0].hasAttribute("data-active")) return;
+  show(1); setTimeout(() => show(2), 900); setTimeout(() => show(0), 2500);
+};
+let n = 2;
+$("add").onclick = () => flip($("list"), () => { const li = document.createElement("li"); li.textContent = `Мөр ${++n}`; $("list").prepend(li); });
+$("remove").onclick = () => { const li = $("list").firstElementChild; if (li) leave(li); };
+$("load").onclick = () => {
+  $("box").innerHTML = `<p class="grey">Ачаалж байна</p>`;
+  const old = $("box").firstChild;
+  setTimeout(() => { old.classList.add("motion-out"); $("box").insertAdjacentHTML("beforeend", `<p class="motion-in">Ирсэн агуулга</p>`); settled(old).then(() => old.remove()); }, 900);
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "@mrbuus/animation",
+  "version": "0.1.0",
+  "description": "Вэб, Flutter-т нийтлэг, жижиг хөдөлгөөний сан",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "sideEffects": ["*.css"],
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./motion.css": "./motion.css"
+  },
+  "files": ["index.js", "index.d.ts", "motion.css", "tokens.css", "tokens.json"],
+  "scripts": { "build": "node build.mjs", "test": "node --test" }
+}

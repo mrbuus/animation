@@ -1,0 +1,39 @@
+@import "./tokens.css";
+
+/* Дарах */
+.motion-press { transition: transform var(--motion-micro) var(--motion-ease); }
+.motion-press:active { transform: scale(.98); }
+
+/* Дэлгэгдэх: <div class="motion-expand" data-open><div>...</div></div>
+   Өндрийг хөдөлгөдөг цорын ганц нь. interpolate-size Safari-д алга тул grid ашиглав. */
+.motion-expand { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--motion-base) var(--motion-ease), visibility 0s var(--motion-base); }
+.motion-expand > * { min-height: 0; overflow: hidden; opacity: 0; transition: opacity var(--motion-micro) linear; }
+.motion-expand[data-open] { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows var(--motion-enter) var(--motion-ease), visibility 0s; }
+.motion-expand[data-open] > * { opacity: 1; transition: opacity var(--motion-enter) linear; }
+
+/* Цонх, доороос гарах: data-state="open" | "closed" (Radix-тай ижил) */
+@keyframes motion-fade-in { from { opacity: 0; } }
+@keyframes motion-fade-out { to { opacity: 0; } }
+@keyframes motion-dialog-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes motion-dialog-out { to { opacity: 0; transform: translateY(4px) scale(.98); } }
+@keyframes motion-sheet-in { from { transform: translateY(100%); } }
+@keyframes motion-sheet-out { to { transform: translateY(100%); } }
+.motion-overlay[data-state="open"] { animation: motion-fade-in var(--motion-enter) var(--motion-ease); }
+.motion-overlay[data-state="closed"] { animation: motion-fade-out var(--motion-base) var(--motion-ease) forwards; }
+.motion-dialog[data-state="open"] { animation: motion-dialog-in var(--motion-enter) var(--motion-ease); }
+.motion-dialog[data-state="closed"] { animation: motion-dialog-out var(--motion-base) var(--motion-ease) forwards; }
+.motion-sheet[data-state="open"] { animation: motion-sheet-in var(--motion-enter) var(--motion-ease); }
+.motion-sheet[data-state="closed"] { animation: motion-sheet-out var(--motion-base) var(--motion-ease) forwards; }
+
+/* Таб, хуудас: --motion-dir 1 урагш, -1 буцах, 0 зөвхөн бүдгэрнэ */
+@keyframes motion-shift { from { opacity: 0; transform: translateX(calc(var(--motion-dir, 0) * 12px)); } }
+.motion-shift { animation: motion-shift var(--motion-base) var(--motion-ease); }
+
+/* Хадгалсны хариу: хүүхдүүд нэг байранд давхарлаж, data-active-тай нь харагдана */
+.motion-swap { display: grid; place-items: center; }
+.motion-swap > * { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: scale(.94); transition: opacity var(--motion-micro) linear, transform var(--motion-micro) var(--motion-ease), visibility 0s var(--motion-micro); }
+.motion-swap > [data-active] { visibility: visible; opacity: 1; transform: none; transition: opacity var(--motion-micro) linear, transform var(--motion-micro) var(--motion-ease), visibility 0s; }
+
+/* Ачаалалт: саарал мөр, агуулга хоёр нэг байранд солигдоно */
+.motion-in { animation: motion-fade-in var(--motion-base) linear; }
+.motion-out { animation: motion-fade-out var(--motion-base) linear forwards; }
